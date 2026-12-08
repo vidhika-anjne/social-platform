@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { api } from '@/lib/api'
+import { useSessionSync } from '@/hooks/useSessionSync'
 import { useAuthStore } from '@/store/authStore'
 import { LeftNavRail } from '@/components/layout/LeftNavRail'
 import { RightDiscoveryRail } from '@/components/layout/RightDiscoveryRail'
@@ -12,6 +13,8 @@ import type { UnreadCountResponse } from '@/types/pulse'
 export function AppShell() {
   const [composeOpen, setComposeOpen] = useState(false)
   const { accessToken } = useAuthStore()
+
+  useSessionSync()
 
   const { data: unreadData } = useQuery<UnreadCountResponse>({
     queryKey: ['notifications', 'unread-count'],

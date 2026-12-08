@@ -1,10 +1,16 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MotionConfig } from 'framer-motion'
-import { Bell, MessageCircle, Settings, Trophy, User } from 'lucide-react'
+import { Bell, MessageCircle, Trophy, User } from 'lucide-react'
+import { GuestOnly, RequireAuth } from '@/components/auth/RouteGuards'
 import { AppShell } from '@/components/layout/AppShell'
+import { GithubCallbackPage } from '@/pages/GithubCallbackPage'
 import { HomePage } from '@/pages/HomePage'
+import { LoginPage } from '@/pages/LoginPage'
 import { ModulePlaceholderPage } from '@/pages/ModulePlaceholderPage'
+import { OnboardingPage } from '@/pages/OnboardingPage'
+import { RegisterPage } from '@/pages/RegisterPage'
+import { SettingsPage } from '@/pages/SettingsPage'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -21,6 +27,19 @@ export function App() {
       <MotionConfig reducedMotion="user">
         <BrowserRouter>
           <Routes>
+            {/* Guest-only Auth Routes */}
+            <Route element={<GuestOnly />}>
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+            </Route>
+            <Route path="/auth/github/callback" element={<GithubCallbackPage />} />
+
+            {/* Authenticated Onboarding */}
+            <Route element={<RequireAuth />}>
+              <Route path="/onboarding" element={<OnboardingPage />} />
+            </Route>
+
+            {/* Main 3-Column App Shell */}
             <Route element={<AppShell />}>
               <Route path="/" element={<HomePage />} />
               <Route
@@ -87,22 +106,11 @@ export function App() {
                   />
                 }
               />
-              <Route
-                path="/settings"
-                element={
-                  <ModulePlaceholderPage
-                    title="Preferences, DND & Organizer Mode"
-                    phase="Phase 2 & Phase 7"
-                    description="Configure Do-Not-Disturb quiet hours, message privacy, blocked users, or upgrade your account to Organizer."
-                    endpoints={[
-                      'PUT /api/v1/notifications/preferences',
-                      'POST /api/v1/auth/upgrade-to-organizer',
-                      'GET /api/v1/users/blocked',
-                    ]}
-                    icon={Settings}
-                  />
-                }
-              />
+
+              <Route element={<RequireAuth />}>
+                <Route path="/settings" element={<SettingsPage />} />
+              </Route>
+
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>
           </Routes>

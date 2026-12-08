@@ -1,5 +1,7 @@
 export type UserRole = 'USER' | 'ORGANIZER' | 'ADMIN'
 
+export type Gender = 'MALE' | 'FEMALE' | 'OTHER'
+
 export type MessagePrivacy = 'EVERYONE' | 'FOLLOWERS_ONLY'
 
 export type HackathonMode = 'ONLINE' | 'IN_PERSON' | 'HYBRID'
@@ -7,6 +9,37 @@ export type HackathonMode = 'ONLINE' | 'IN_PERSON' | 'HYBRID'
 export type HackathonStatus = 'DRAFT' | 'PUBLISHED' | 'REGISTRATION_OPEN' | 'ONGOING' | 'ENDED'
 
 export type HackathonTagType = 'PARTICIPATING' | 'PROJECT' | 'WINNER' | 'MENTION'
+
+export interface RegisterRequest {
+  name: string
+  email: string
+  password: string
+  role?: 'USER' | 'ORGANIZER'
+}
+
+export interface LoginRequest {
+  email: string
+  password: string
+}
+
+export interface CreateProfileRequest {
+  name: string
+  email?: string
+  number?: string
+  age?: number
+  gender?: Gender
+  college?: string
+  educationDegree?: string
+  currentYear?: string
+  city?: string
+  bio?: string
+  pic?: string
+  organizationName?: string
+  organizationType?: string
+  website?: string
+  githubUsername?: string
+  messagePrivacy?: MessagePrivacy
+}
 
 export interface AuthResponse {
   accessToken: string

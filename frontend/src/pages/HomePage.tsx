@@ -1,8 +1,10 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Heart, MessageCircle, Repeat2, Share, Sparkles, Terminal, Trophy } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { cn } from '@/lib/utils'
 import { Avatar } from '@/components/ui/Avatar'
+import { useAuthStore } from '@/store/authStore'
 
 const demoPulses = [
   {
@@ -43,6 +45,7 @@ const demoPulses = [
 ]
 
 export function HomePage() {
+  const { accessToken, name, profile } = useAuthStore()
   const [activeTab, setActiveTab] = useState<'for-you' | 'following'>('for-you')
   const [likedIds, setLikedIds] = useState<Record<string, boolean>>({})
 
@@ -80,22 +83,50 @@ export function HomePage() {
         })}
       </div>
 
-      {/* Phase 1 Visual Shell Banner */}
+      {/* Auth / Session Status Banner */}
       <div className="border-b border-[var(--border-hairline)] bg-[var(--bg-surface)]/70 px-4 py-3.5 sm:px-6">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="pulse-gradient flex h-7 w-7 items-center justify-center rounded-lg text-white">
+            <span className="pulse-gradient flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-white">
               <Sparkles className="h-4 w-4" />
             </span>
             <div>
               <p className="text-xs font-semibold text-[var(--text-primary)]">
-                Phase 1 Shell Ready · Obsidian Developer Editorial
+                {accessToken
+                  ? `Signed in as ${profile?.name || name || 'Builder'}`
+                  : 'Welcome to Pulse · Phase 2 Auth Ready'}
               </p>
               <p className="text-[11px] text-[var(--text-muted)]">
-                Press <kbd className="rounded border border-[var(--border-strong)] px-1 font-[var(--font-mono)]">N</kbd> anytime to open the composer. Next: Phase 2 Auth & GitHub OAuth.
+                {accessToken
+                  ? 'Live feed wiring arrives in Phase 3. Edit your profile or upgrade to Organizer anytime.'
+                  : 'Sign in with email or GitHub OAuth to unlock profiles, hackathons & live chats.'}
               </p>
             </div>
           </div>
+
+          {accessToken ? (
+            <Link
+              to="/onboarding"
+              className="rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
+            >
+              Edit Profile
+            </Link>
+          ) : (
+            <div className="flex items-center gap-2">
+              <Link
+                to="/login"
+                className="rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
+              >
+                Sign In
+              </Link>
+              <Link
+                to="/register"
+                className="pulse-gradient rounded-full px-3.5 py-1.5 text-xs font-semibold text-white"
+              >
+                Join
+              </Link>
+            </div>
+          )}
         </div>
       </div>
 

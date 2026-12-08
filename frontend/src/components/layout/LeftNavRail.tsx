@@ -132,26 +132,36 @@ export function LeftNavRail({
           )}
         </button>
 
-        <NavLink
-          to="/profile"
-          className="flex items-center justify-center gap-3 rounded-2xl border border-transparent p-2 transition-colors hover:border-[var(--border-hairline)] hover:bg-[var(--bg-surface)] xl:justify-start"
-        >
-          <Avatar
-            src={profile?.pic}
-            name={profile?.name || name || 'Guest Builder'}
-            size="sm"
-            hasRing={Boolean(accessToken)}
-            online={Boolean(accessToken)}
-          />
-          <div className="hidden min-w-0 flex-1 xl:block">
-            <p className="truncate text-sm font-semibold text-[var(--text-primary)]">
-              {profile?.name || name || 'Guest Builder'}
-            </p>
-            <p className="truncate font-[var(--font-mono)] text-[11px] text-[var(--text-muted)]">
-              {accessToken ? role || 'USER' : email || 'Preview Mode'}
-            </p>
-          </div>
-        </NavLink>
+        {accessToken ? (
+          <NavLink
+            to="/profile"
+            className="flex items-center justify-center gap-3 rounded-2xl border border-transparent p-2 transition-colors hover:border-[var(--border-hairline)] hover:bg-[var(--bg-surface)] xl:justify-start"
+          >
+            <Avatar
+              src={profile?.pic}
+              name={profile?.name || name || 'Builder'}
+              size="sm"
+              hasRing
+              online
+            />
+            <div className="hidden min-w-0 flex-1 xl:block">
+              <p className="truncate text-sm font-semibold text-[var(--text-primary)]">
+                {profile?.name || name || 'Builder'}
+              </p>
+              <p className="truncate font-[var(--font-mono)] text-[11px] text-[var(--text-muted)]">
+                {role || 'USER'} · {email}
+              </p>
+            </div>
+          </NavLink>
+        ) : (
+          <NavLink
+            to="/login"
+            className="flex items-center justify-center gap-2.5 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2.5 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)] xl:px-4"
+          >
+            <Avatar name="?" size="xs" />
+            <span className="hidden xl:inline">Sign in to Pulse</span>
+          </NavLink>
+        )}
       </div>
     </aside>
   )

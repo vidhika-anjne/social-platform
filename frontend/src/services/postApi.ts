@@ -24,6 +24,11 @@ export async function fetchMyPosts(): Promise<PostResponse[]> {
   return data
 }
 
+export async function fetchUserPosts(userId: string): Promise<PostResponse[]> {
+  const { data } = await api.get<PostResponse[]>(`/api/v1/posts/user/${userId}`)
+  return data
+}
+
 export async function fetchPostById(postId: string): Promise<PostResponse> {
   const { data } = await api.get<PostResponse>(`/api/v1/posts/${postId}`)
   return data

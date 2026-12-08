@@ -1,7 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MotionConfig } from 'framer-motion'
-import { Bell, MessageCircle, Trophy, User } from 'lucide-react'
+import { Bell, MessageCircle, Trophy } from 'lucide-react'
 import { GuestOnly, RequireAuth } from '@/components/auth/RouteGuards'
 import { AppShell } from '@/components/layout/AppShell'
 import { GithubCallbackPage } from '@/pages/GithubCallbackPage'
@@ -9,6 +9,7 @@ import { HomePage } from '@/pages/HomePage'
 import { LoginPage } from '@/pages/LoginPage'
 import { ModulePlaceholderPage } from '@/pages/ModulePlaceholderPage'
 import { OnboardingPage } from '@/pages/OnboardingPage'
+import { ProfilePage } from '@/pages/ProfilePage'
 import { RegisterPage } from '@/pages/RegisterPage'
 import { SettingsPage } from '@/pages/SettingsPage'
 
@@ -90,22 +91,8 @@ export function App() {
                   />
                 }
               />
-              <Route
-                path="/profile"
-                element={
-                  <ModulePlaceholderPage
-                    title="Developer Profile & GitHub Proof-of-Work"
-                    phase="Phase 4"
-                    description="Showcase pinned GitHub repositories, verified PR/commit metrics, posts, follower graph, and hackathon badges."
-                    endpoints={[
-                      'GET /api/v1/users/me',
-                      'GET /api/v1/users/me/github/contributions/repositories',
-                      'POST /api/v1/users/me/github/contributions/select',
-                    ]}
-                    icon={User}
-                  />
-                }
-              />
+              <Route path="/profile" element={<ProfilePage />} />
+              <Route path="/profile/:userId" element={<ProfilePage />} />
 
               <Route element={<RequireAuth />}>
                 <Route path="/settings" element={<SettingsPage />} />

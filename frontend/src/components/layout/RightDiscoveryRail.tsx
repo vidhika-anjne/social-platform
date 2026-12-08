@@ -30,17 +30,20 @@ function SuggestionRow({ user }: { user: ProfileResponse }) {
 
   return (
     <div className="flex items-center justify-between gap-2.5">
-      <div className="flex min-w-0 items-center gap-2.5">
+      <Link
+        to={`/profile/${user.id}`}
+        className="flex min-w-0 items-center gap-2.5 group"
+      >
         <Avatar src={user.pic} name={user.name} size="sm" />
         <div className="min-w-0">
-          <p className="truncate text-sm font-medium text-[var(--text-primary)]">
+          <p className="truncate text-sm font-medium text-[var(--text-primary)] group-hover:underline">
             {user.name}
           </p>
           <p className="truncate font-[var(--font-mono)] text-[11px] text-[var(--text-muted)]">
             {user.githubUsername ? `@${user.githubUsername}` : user.college || 'Developer'}
           </p>
         </div>
-      </div>
+      </Link>
 
       <button
         type="button"

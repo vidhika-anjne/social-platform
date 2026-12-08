@@ -62,6 +62,13 @@ public class PostController {
         return ResponseEntity.ok(responses);
     }
 
+    // GET /api/v1/posts/user/{userId}
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<List<PostResponse>> getUserPosts(@PathVariable UUID userId) {
+        List<PostResponse> responses = postService.getMyPosts(userId);
+        return ResponseEntity.ok(responses);
+    }
+
     // GET /api/v1/posts/hackathon/{hackathonId}
     @GetMapping("/hackathon/{hackathonId}")
     public ResponseEntity<List<PostResponse>> getPostsByHackathon(@PathVariable UUID hackathonId) {

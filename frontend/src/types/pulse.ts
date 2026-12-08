@@ -37,6 +37,70 @@ export interface FollowResponse {
   createdAt: string
 }
 
+export interface CountResponse {
+  count: number
+}
+
+export interface BlockResponse {
+  id: string
+  blockerId: string
+  blockedId: string
+  createdAt: string
+}
+
+export interface GithubRepoItem {
+  repositoryId: string
+  name: string
+  nameWithOwner: string
+  url: string
+  owner: string
+}
+
+export interface GithubRepoContributionDetailResponse {
+  repositoryId: string
+  nameWithOwner: string
+  repositoryUrl: string
+  verified: boolean
+  pullRequestsCreated: number
+  pullRequestsMerged: number
+}
+
+export interface GithubContributionResponse {
+  id: string
+  userId: string
+  githubRepositoryId: string
+  repositoryName: string
+  repositoryOwner: string
+  repositoryUrl: string
+  pullRequestsCreated: number
+  pullRequestsMerged: number
+  selected: boolean
+  lastSyncedAt?: string
+  nextSyncAt?: string
+  syncAttempts: number
+  lastSyncStatus?: string
+  lastSyncError?: string
+  createdAt: string
+  updatedAt?: string
+}
+
+export type RegistrationStatus =
+  | 'REGISTERED'
+  | 'SHORTLISTED'
+  | 'REJECTED'
+  | 'PARTICIPATED'
+  | 'WINNER'
+  | 'RUNNER_UP'
+
+export interface HackathonRegistrationResponse {
+  id: string
+  hackathonId: string
+  userId: string
+  teamName?: string
+  status: RegistrationStatus
+  registeredAt: string
+}
+
 export interface RegisterRequest {
   name: string
   email: string

@@ -149,12 +149,14 @@ export function PostCard({ post }: PostCardProps) {
       <div className="flex gap-3.5">
         {/* Avatar + Threads Vertical Connector */}
         <div className="flex flex-col items-center">
-          <Avatar
-            src={author?.pic}
-            name={authorName}
-            size="md"
-            hasRing={Boolean(post.hackathonId)}
-          />
+          <Link to={`/profile/${post.userId}`}>
+            <Avatar
+              src={author?.pic}
+              name={authorName}
+              size="md"
+              hasRing={Boolean(post.hackathonId)}
+            />
+          </Link>
           {threadOpen && (
             <div className="my-2 w-[2px] flex-1 rounded-full bg-[var(--border-strong)]" />
           )}
@@ -165,7 +167,7 @@ export function PostCard({ post }: PostCardProps) {
           <div className="flex items-start justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5">
               <Link
-                to="/profile"
+                to={`/profile/${post.userId}`}
                 className="text-[15px] font-semibold text-[var(--text-primary)] hover:underline"
               >
                 {authorName}

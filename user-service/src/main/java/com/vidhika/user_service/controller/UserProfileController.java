@@ -49,4 +49,9 @@ public class UserProfileController {
     public ResponseEntity<ProfileResponse> getMyProfile(@AuthenticationPrincipal Jwt jwt) {
         return getProfile(jwt);
     }
+
+    @GetMapping("/{userId:[0-9a-fA-F\\-]+}")
+    public ResponseEntity<ProfileResponse> getUserProfileById(@PathVariable UUID userId) {
+        return ResponseEntity.ok(userProfileService.getProfile(userId));
+    }
 }

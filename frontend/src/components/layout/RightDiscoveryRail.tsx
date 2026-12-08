@@ -1,35 +1,109 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
-import { ArrowUpRight, Search, Sparkles, Trophy, Users } from 'lucide-react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { ArrowUpRight, Check, Search, Sparkles, Trophy, UserPlus, Users } from 'lucide-react'
+import { cn } from '@/lib/utils'
 import { api } from '@/lib/api'
+import { followUser, fetchUserSuggestions, unfollowUser } from '@/services/userApi'
 import { useAuthStore } from '@/store/authStore'
 import { Avatar } from '@/components/ui/Avatar'
 import type { HackathonResponse, ProfileResponse } from '@/types/pulse'
+
+function SuggestionRow({ user }: { user: ProfileResponse }) {
+  const queryClient = useQueryClient()
+  const [following, setFollowing] = useState(false)
+
+  const toggleMutation = useMutation({
+    mutationFn: async () => {
+      if (following) {
+        await unfollowUser(user.id)
+        return false
+      }
+      await followUser(user.id)
+      return true
+    },
+    onSuccess: (nextState) => {
+      setFollowing(nextState)
+      queryClient.invalidateQueries({ queryKey: ['feed'] })
+    },
+  })
+
+  return (
+    <div className="flex items-center justify-between gap-2.5">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <Avatar src={user.pic} name={user.name} size="sm" />
+        <div className="min-w-0">
+          <p className="truncate text-sm font-medium text-[var(--text-primary)]">
+            {user.name}
+          </p>
+          <p className="truncate font-[var(--font-mono)] text-[11px] text-[var(--text-muted)]">
+            {user.githubUsername ? `@${user.githubUsername}` : user.college || 'Developer'}
+          </p>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        onClick={() => toggleMutation.mutate()}
+        disabled={toggleMutation.isPending}
+        className={cn(
+          'inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold transition-all disabled:opacity-60',
+          following
+            ? 'border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)]'
+            : 'bg-[var(--text-primary)] text-[var(--bg-canvas)] hover:opacity-90'
+        )}
+      >
+        {following ? (
+          <>
+            <Check className="h-3 w-3" />
+            Following
+          </>
+        ) : (
+          <>
+            <UserPlus className="h-3 w-3" />
+            Follow
+          </>
+        )}
+      </button>
+    </div>
+  )
+}
 
 export function RightDiscoveryRail() {
   const [searchQuery, setSearchQuery] = useState('')
   const { accessToken } = useAuthStore()
 
-  const { data: hackathons } = useQuery<HackathonResponse[]>({
+  const { data: hackathons = [] } = useQuery<HackathonResponse[]>({
     queryKey: ['hackathons', 'sidebar'],
     queryFn: async () => {
       const res = await api.get<HackathonResponse[]>('/api/v1/hackathons')
-      return res.data.slice(0, 3)
+      return res.data
     },
     enabled: Boolean(accessToken),
     retry: false,
   })
 
-  const { data: suggestions } = useQuery<ProfileResponse[]>({
+  const { data: suggestions = [] } = useQuery<ProfileResponse[]>({
     queryKey: ['users', 'suggestions', 'sidebar'],
-    queryFn: async () => {
-      const res = await api.get<ProfileResponse[]>('/api/v1/users/suggestions')
-      return res.data.slice(0, 3)
-    },
+    queryFn: fetchUserSuggestions,
     enabled: Boolean(accessToken),
     retry: false,
   })
+
+  const q = searchQuery.trim().toLowerCase()
+  const filteredHackathons = hackathons
+    .filter((h) => !q || h.title.toLowerCase().includes(q))
+    .slice(0, 3)
+
+  const filteredSuggestions = suggestions
+    .filter(
+      (u) =>
+        !q ||
+        u.name.toLowerCase().includes(q) ||
+        (u.githubUsername?.toLowerCase().includes(q) ?? false) ||
+        (u.college?.toLowerCase().includes(q) ?? false)
+    )
+    .slice(0, 4)
 
   return (
     <aside className="sticky top-0 hidden h-screen w-[340px] shrink-0 flex-col gap-5 overflow-y-auto px-5 py-5 lg:flex">
@@ -40,7 +114,7 @@ export function RightDiscoveryRail() {
           type="search"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Search builders, repos, hackathons..."
+          placeholder="Filter builders & hackathons..."
           className="w-full rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] py-2.5 pr-4 pl-10 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:outline-none"
         />
       </div>
@@ -62,9 +136,9 @@ export function RightDiscoveryRail() {
           </Link>
         </div>
 
-        {hackathons && hackathons.length > 0 ? (
+        {filteredHackathons.length > 0 ? (
           <div className="flex flex-col gap-3">
-            {hackathons.map((hack) => (
+            {filteredHackathons.map((hack) => (
               <Link
                 key={hack.id}
                 to="/hackathons"
@@ -87,10 +161,12 @@ export function RightDiscoveryRail() {
         ) : (
           <div className="rounded-xl border border-dashed border-[var(--border-hairline)] p-3 text-xs text-[var(--text-secondary)]">
             <p className="font-medium text-[var(--text-primary)]">
-              Hackathon Feed Ready
+              {accessToken ? 'No matching hackathons' : 'Hackathon Feed Ready'}
             </p>
             <p className="mt-1 leading-relaxed text-[var(--text-muted)]">
-              Sign in in Phase 2 to load live events from <code className="font-[var(--font-mono)] text-violet-400">post-service</code>.
+              {accessToken
+                ? 'Browse all events in the Hackathons tab.'
+                : 'Sign in to load live events from post-service.'}
             </p>
           </div>
         )}
@@ -108,31 +184,10 @@ export function RightDiscoveryRail() {
           <Sparkles className="h-3.5 w-3.5 text-[var(--text-muted)]" />
         </div>
 
-        {suggestions && suggestions.length > 0 ? (
+        {filteredSuggestions.length > 0 ? (
           <div className="flex flex-col gap-3">
-            {suggestions.map((user) => (
-              <div
-                key={user.id}
-                className="flex items-center justify-between gap-2.5"
-              >
-                <div className="flex min-w-0 items-center gap-2.5">
-                  <Avatar src={user.pic} name={user.name} size="sm" />
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-[var(--text-primary)]">
-                      {user.name}
-                    </p>
-                    <p className="truncate font-[var(--font-mono)] text-[11px] text-[var(--text-muted)]">
-                      {user.githubUsername ? `@${user.githubUsername}` : user.college || 'Developer'}
-                    </p>
-                  </div>
-                </div>
-                <Link
-                  to="/profile"
-                  className="shrink-0 rounded-full bg-[var(--text-primary)] px-3 py-1 text-xs font-semibold text-[var(--bg-canvas)] transition-opacity hover:opacity-90"
-                >
-                  View
-                </Link>
-              </div>
+            {filteredSuggestions.map((user) => (
+              <SuggestionRow key={user.id} user={user} />
             ))}
           </div>
         ) : (

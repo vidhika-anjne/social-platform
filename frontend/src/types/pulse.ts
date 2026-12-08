@@ -8,7 +8,34 @@ export type HackathonMode = 'ONLINE' | 'IN_PERSON' | 'HYBRID'
 
 export type HackathonStatus = 'DRAFT' | 'PUBLISHED' | 'REGISTRATION_OPEN' | 'ONGOING' | 'ENDED'
 
-export type HackathonTagType = 'PARTICIPATING' | 'PROJECT' | 'WINNER' | 'MENTION'
+export type HackathonTagType =
+  | 'PARTICIPATED'
+  | 'WINNER'
+  | 'RUNNER_UP'
+  | 'PROJECT_SHOWCASE'
+  | 'MENTOR'
+
+export interface LikeResponse {
+  id: string
+  postId: string
+  userId: string
+  createdAt: string
+}
+
+export interface CommentResponse {
+  id: string
+  postId: string
+  userId: string
+  content: string
+  createdAt: string
+  updatedAt?: string
+}
+
+export interface FollowResponse {
+  followerId: string
+  followingId: string
+  createdAt: string
+}
 
 export interface RegisterRequest {
   name: string

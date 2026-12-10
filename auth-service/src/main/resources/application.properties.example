@@ -23,3 +23,7 @@ spring.kafka.bootstrap-servers=localhost:9092
 github.client-id=YOUR_GITHUB_CLIENT_ID
 github.client-secret=YOUR_GITHUB_CLIENT_SECRET
 github.redirect-uri=http://localhost:8080/api/v1/auth/github/callback
+
+# Eureka Service Discovery
+eureka.client.service-url.defaultZone=${EUREKA_URI:http://localhost:8761/eureka/}
+eureka.instance.prefer-ip-address=true

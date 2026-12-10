@@ -1,0 +1,11 @@
+spring.application.name=eureka-server
+server.port=8761
+
+# Standalone Eureka Registry (do not register with self)
+eureka.client.register-with-eureka=false
+eureka.client.fetch-registry=false
+eureka.client.service-url.defaultZone=http://localhost:8761/eureka/
+
+# Faster local registration & eviction during development
+eureka.server.enable-self-preservation=false
+eureka.server.wait-time-in-ms-when-sync-empty=0

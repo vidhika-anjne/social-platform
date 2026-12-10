@@ -16,15 +16,16 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class UserServiceClient {
 
-    private final WebClient webClient;
+    private final WebClient.Builder loadBalancedWebClientBuilder;
 
-    @Value("${user-service.url:http://localhost:8083}")
+    @Value("${user-service.url:http://user-service}")
     private String userServiceUrl;
 
     public List<FollowResponse> getFollowers(UUID userId) {
         try {
             log.info("Calling user-service to fetch followers for userId: {}", userId);
-            List<FollowResponse> followers = webClient.get()
+            List<FollowResponse> followers = loadBalancedWebClientBuilder.build()
+                    .get()
                     .uri(userServiceUrl + "/api/v1/users/{userId}/followers", userId)
                     .retrieve()
                     .bodyToFlux(FollowResponse.class)

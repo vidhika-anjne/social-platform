@@ -17,8 +17,10 @@ public class UserServiceClient {
 
     private final RestClient restClient;
 
-    public UserServiceClient(@Value("${user-service.url:http://localhost:8083}") String userServiceUrl) {
-        this.restClient = RestClient.builder()
+    public UserServiceClient(
+            RestClient.Builder loadBalancedRestClientBuilder,
+            @Value("${user-service.url:http://user-service}") String userServiceUrl) {
+        this.restClient = loadBalancedRestClientBuilder
                 .baseUrl(userServiceUrl)
                 .build();
     }

@@ -1,0 +1,36 @@
+# Compiled class files & build directories
+target/
+build/
+bin/
+*.class
+*.jar
+*.war
+*.ear
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# Maven wrapper
+.mvn/wrapper/maven-wrapper.jar
+
+# Sensitive environment & configuration files
+.env
+.env.*
+*.env
+.env.local
+!.env.example
+!**/.env.example
+**/application.properties
+**/application-*.properties
+**/application.yml
+**/application-*.yml
+!**/application.properties.example
+!**/application.example.properties
+!**/application.yml.example
+!**/application.yaml.example
+
+# IDE & OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db

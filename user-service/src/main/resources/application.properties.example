@@ -35,4 +35,8 @@ github.sync.initial-delay-ms=10000
 github.sync.batch-size=100
 github.sync.base-backoff-minutes=5
 github.sync.max-backoff-minutes=360
-github.sync.success-interval-hours=24
+github.sync.success-interval-hours=24
+
+# Eureka Service Discovery
+eureka.client.service-url.defaultZone=${EUREKA_URI:http://localhost:8761/eureka/}
+eureka.instance.prefer-ip-address=true
